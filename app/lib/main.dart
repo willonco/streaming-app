@@ -7,6 +7,7 @@ import 'features/search/presentation/search_page.dart';
 import 'features/profile/presentation/profile_page.dart';
 import 'features/favorites/presentation/favorites_page.dart';
 import 'features/player/presentation/player_page.dart';
+import 'features/categories/presentation/categories_page.dart';
 
 void main() {
   runApp(const StreamingApp());
@@ -29,12 +30,10 @@ class StreamingApp extends StatelessWidget {
         '/search': (context) => const SearchPage(),
         '/profile': (context) => const ProfilePage(),
         '/favorites': (context) => const FavoritesPage(),
+        '/categories': (context) => const CategoriesPage(),
         '/player': (context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
-          return PlayerPage(
-            title: args?['title'] ?? 'Player',
-            url: args?['url'] ?? '',
-          );
+          return PlayerPage(title: args?['title'] ?? 'Player', url: args?['url'] ?? '');
         },
       },
     );

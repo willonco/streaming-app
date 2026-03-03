@@ -1,74 +1,58 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/models/movie.dart';
+import '../../../core/services/api_service.dart';
 
-class CategoriesPage extends StatelessWidget {
+class CategoriesPage extends StatefulWidget {
   const CategoriesPage({super.key});
 
-  static const List<Map<String, dynamic>> categories = [
-    {'name': 'Filmes', 'icon': Icons.movie, 'color': Colors.red},
-    {'name': 'Séries', 'icon': Icons.tv, 'color': Colors.blue},
-    {'name': 'Animes', 'icon': Icons.animation, 'color': Colors.purple},
-    {'name': 'Novelas', 'icon': Icons.drama, 'color': Colors.orange},
-    {'name': 'TV Ao Vivo', 'icon': Icons.live_tv, 'color': Colors.green},
+  @override
+  State<CategoriesPage> createState() => _CategoriesPageState();
+}
+
+class _CategoriesPageState extends State<CategoriesPage> {
+  final ApiService _apiService = ApiService();
+  
+  final List<Map<String, dynamic>> _categories = [
+    {'name': 'Ação', 'icon': Icons.flash_on, 'color': Colors.orange},
+    {'name': 'Comédia', 'icon': Icons.sentiment_very_satisfied, 'color': Colors.yellow},
+    {'name': 'Drama', 'icon': Icons.theater_comedy, 'color': Colors.purple},
+    {'name': 'Terror', 'icon': Icons.horror, 'color': Colors.red},
+    {'name': 'Ficção', 'icon': Icons.rocket_launch, 'color': Colors.blue},
+    {'name': 'Romance', 'icon': Icons.favorite, 'color': Colors.pink},
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.netflixBlack,
       appBar: AppBar(
-        title: const Text('Streaming'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              // Refresh content
-            },
-          ),
-        ],
+        backgroundColor: AppTheme.netflixBlack,
+        title: const Text('Categorias', style: TextStyle(color: Colors.white)),
       ),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 1.2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.3,
         ),
-        itemCount: categories.length,
+        itemCount: _categories.length,
         itemBuilder: (context, index) {
-          final category = categories[index];
-          return Card(
-            color: category['color'].withOpacity(0.8),
-            child: InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CategoryContentPage(
-                      category: category['name'],
-                    ),
-                  ),
-                );
-              },
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    category['icon'],
-                    size: 48,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    category['name'],
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          final category = _categories[index];
+          return _CategoryCard(
+            name: category['name'],
+            icon: category['icon'],
+            color: category['color'],
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => _CategoryContentPage(category: category['name']),
+                ),
+              );
+            },
           );
         },
       ),
@@ -76,20 +60,109 @@ class CategoriesPage extends StatelessWidget {
   }
 }
 
-class CategoryContentPage extends StatelessWidget {
-  final String category;
+class _CategoryCard extends StatelessWidget {
+  final String name;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
 
-  const CategoryContentPage({super.key, required this.category});
+  const _CategoryCard({
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withOpacity(0.8),
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 40, color: Colors.white),
+              const SizedBox(height: 8),
+              Text(name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryContentPage extends StatefulWidget {
+  final String category;
+  const _CategoryContentPage({required this.category});
+
+  @override
+  State<_CategoryContentPage> createState() => _CategoryContentPageState();
+}
+
+class _CategoryContentPageState extends State<_CategoryContentPage> {
+  final ApiService _apiService = ApiService();
+  List<Movie> _movies = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMovies();
+  }
+
+  Future<void> _loadMovies() async {
+    try {
+      final data = await _apiService.getPopularMovies();
+      setState(() {
+        _movies = (data['results'] as List? ?? []).map((j) => Movie.fromJson(j)).toList();
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.netflixBlack,
       appBar: AppBar(
-        title: Text(category),
+        backgroundColor: AppTheme.netflixBlack,
+        title: Text(widget.category, style: const TextStyle(color: Colors.white)),
       ),
-      body: const Center(
-        child: Text('Conteúdo em desenvolvimento'),
-      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppTheme.netflixRed))
+          : GridView.builder(
+              padding: const EdgeInsets.all(8),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 0.55,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              itemCount: _movies.length,
+              itemBuilder: (context, index) {
+                final movie = _movies[index];
+                return Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    color: AppTheme.netflixDarkGray,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: movie.posterUrl.isNotEmpty
+                        ? Image.network(movie.posterUrl, fit: BoxFit.cover)
+                        : const Center(child: Icon(Icons.movie, color: Colors.white54)),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
