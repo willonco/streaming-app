@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String baseUrl = 'http://localhost:3000/api';
+  // Use environment variable or fallback to localhost
+  static const String baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:3000/api');
+  
+  static const Duration _timeout = Duration(seconds: 30);
   
   Map<String, String> _headers = {
     'Content-Type': 'application/json',
@@ -22,7 +25,7 @@ class ApiService {
       Uri.parse('$baseUrl/auth/login'),
       headers: _headers,
       body: jsonEncode({'email': email, 'password': password}),
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -31,7 +34,7 @@ class ApiService {
       Uri.parse('$baseUrl/auth/register'),
       headers: _headers,
       body: jsonEncode({'email': email, 'password': password, 'name': name}),
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -40,7 +43,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/catalog/trending'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -48,7 +51,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/catalog/movies/popular?page=$page'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -56,7 +59,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/catalog/tv/popular?page=$page'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -64,7 +67,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/catalog/search?q=$query'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -73,7 +76,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/streams'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -82,7 +85,7 @@ class ApiService {
     final response = await http.get(
       Uri.parse('$baseUrl/categories'),
       headers: _headers,
-    );
+    ).timeout(_timeout);
     return _handleResponse(response);
   }
   
@@ -90,7 +93,7 @@ class ApiService {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('API Error: ${response.statusCode}');
+      throw Exception('API Error: ${response.statusCode} - ${response.body}');
     }
   }
 }
