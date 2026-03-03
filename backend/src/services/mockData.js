@@ -1,5 +1,6 @@
 /**
- * Mock Data Service - Para testes sem TMDB API
+ * Mock Data Service - Fallback when external APIs unavailable
+ * Also serves as the main data source for MVP
  */
 
 const MOCK_MOVIES = [
@@ -16,7 +17,7 @@ const MOCK_MOVIES = [
   {
     id: 2,
     title: 'Spider-Man: No Way Home',
-    overview: 'Com a identidade do Homem-Aranha revelada, Peter pede ajuda ao Doutor Estranho. Quando um feitico sai errado, inimigos perigosos de outras dimensoes comecam a aparecer.',
+    overview: 'Com a identidade do Homem-Aranha revelada, Peter pede ajuda ao Doutor Estranho.',
     poster_path: null,
     backdrop_path: null,
     vote_average: 8.1,
@@ -26,20 +27,17 @@ const MOCK_MOVIES = [
   {
     id: 3,
     title: 'The Batman',
-    overview: 'Quando um assassino sadico apunta para a elite de Gotham City, Batman precisa investigar o submundo da cidade e descobrir os segredos de sua familia.',
+    overview: 'Quando um assassino sadico apunta para a elite de Gotham City, Batman precisa investigar.',
     poster_path: null,
     backdrop_path: null,
     vote_average: 7.8,
     media_type: 'movie',
     release_date: '2022-03-01',
   },
-];
-
-const MOCK_TV_SHOWS = [
   {
     id: 4,
     title: 'Breaking Bad',
-    overview: 'Um professor de quimica diagnostico com cancer de pulmao comeca a fabricar metanfetamina para asegurar o futuro financeiro de sua familia.',
+    overview: 'Um professor de quimica diagnostico com cancer de pulmao comeca a fabricar metanfetamina.',
     poster_path: null,
     backdrop_path: null,
     vote_average: 9.5,
@@ -49,7 +47,7 @@ const MOCK_TV_SHOWS = [
   {
     id: 5,
     title: 'Stranger Things',
-    overview: 'Quando um menino desaparece, uma pequena cidade desvenda um mistério envolvendo experimentos secretos, forcas sobrenaturais e uma estranho menina.',
+    overview: 'Quando um menino desaparece, uma pequena cidade desvenda um mistério.',
     poster_path: null,
     backdrop_path: null,
     vote_average: 8.7,
@@ -60,19 +58,19 @@ const MOCK_TV_SHOWS = [
 
 class MockDataService {
   getTrending() {
-    return { results: [...MOCK_MOVIES, ...MOCK_TV_SHOWS], page: 1, total_pages: 1 };
+    return { results: [...MOCK_MOVIES], page: 1, total_pages: 1 };
   }
   
   getPopularMovies() {
-    return { results: MOCK_MOVIES, page: 1, total_pages: 1 };
+    return { results: MOCK_MOVIES.filter(m => m.media_type === 'movie'), page: 1, total_pages: 1 };
   }
   
   getPopularTVShows() {
-    return { results: MOCK_TV_SHOWS, page: 1, total_pages: 1 };
+    return { results: MOCK_MOVIES.filter(m => m.media_type === 'tv'), page: 1, total_pages: 1 };
   }
   
   search(query) {
-    const all = [...MOCK_MOVIES, ...MOCK_TV_SHOWS];
+    const all = [...MOCK_MOVIES];
     const results = all.filter(item => 
       item.title.toLowerCase().includes(query.toLowerCase())
     );
