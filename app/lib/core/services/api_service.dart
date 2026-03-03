@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 
 class ApiService {
   // Use environment variable or fallback to localhost
-  static const String baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:3000/api');
+  static const String baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:3001/api');
   
   static const Duration _timeout = Duration(seconds: 30);
   
