@@ -1,0 +1,41 @@
+name: streaming_app
+description: Agregador de Streaming MVP - Web + Android
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Player - Web compatible
+  video_player: ^2.8.2
+  chewie: ^1.7.4
+  
+  # UI
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  
+  # Network
+  http: ^1.1.0
+  
+  # Storage
+  shared_preferences: ^2.2.2
+  
+  # Utils
+  path_provider: ^2.1.2
+  
+  # Web specific
+  web: ^0.1.4-beta
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  # Enable web
+  web: true
