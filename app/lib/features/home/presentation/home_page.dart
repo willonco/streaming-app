@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/movie.dart';
 import '../../../core/services/api_service.dart';
+import '../search/presentation/search_page.dart';
+import '../profile/presentation/profile_page.dart';
 import 'widgets/netflix_banner.dart';
 import 'widgets/netflix_carousel.dart';
 
@@ -50,45 +52,49 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: AppTheme.netflixBlack,
       body: CustomScrollView(
         slivers: [
-          // App Bar
           SliverAppBar(
             backgroundColor: AppTheme.netflixBlack,
             floating: true,
             title: Row(
               children: [
                 const Text(
-                  'NETFLIX',
+                  'STREAMING',
                   style: TextStyle(
                     color: AppTheme.netflixRed,
                     fontWeight: FontWeight.bold,
-                    fontSize: 24,
+                    fontSize: 20,
                   ),
                 ),
                 const Spacer(),
-                IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+                IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SearchPage()),
+                    );
+                  },
+                ),
                 const SizedBox(width: 8),
                 const CircleAvatar(
-                  radius: 16,
+                  radius: 14,
                   backgroundColor: AppTheme.netflixRed,
-                  child: Text('U', style: TextStyle(color: Colors.white, fontSize: 12)),
+                  child: Text('U', style: TextStyle(color: Colors.white, fontSize: 10)),
                 ),
                 const SizedBox(width: 16),
               ],
             ),
           ),
-          // Content
           if (_isLoading)
             const SliverFillRemaining(
               child: Center(child: CircularProgressIndicator(color: AppTheme.netflixRed)),
             )
           else ...[
-            // Banner
             SliverToBoxAdapter(
               child: _trending.isNotEmpty
                   ? NetflixBanner(movie: _trending.first)
                   : const SizedBox(height: 400),
             ),
-            // Carousels
             SliverToBoxAdapter(
               child: NetflixCarousel(
                 title: 'Em Alta',
@@ -114,27 +120,40 @@ class _HomePageState extends State<HomePage> {
           ],
         ],
       ),
-      bottomNavigationBar: const _BottomNavBar(),
+      bottomNavigationBar: _BottomNavBar(
+        currentIndex: 0,
+        onTap: (index) {
+          if (index == 1) {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchPage()));
+          } else if (index == 4) {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
+          }
+        },
+      ),
     );
   }
 }
 
 class _BottomNavBar extends StatelessWidget {
-  const _BottomNavBar();
+  final int currentIndex;
+  final Function(int) onTap;
+
+  const _BottomNavBar({required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: AppTheme.netflixBlack,
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: const BottomNavigationBar(
+      child: BottomNavigationBar(
         backgroundColor: Colors.transparent,
         selectedItemColor: Colors.white,
         unselectedItemColor: AppTheme.netflixDarkGray,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        currentIndex: 0,
-        items: [
+        currentIndex: currentIndex,
+        onTap: onTap,
+        items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Inicio'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Buscar'),
           BottomNavigationBarItem(icon: Icon(Icons.play_circle_outline), label: 'Em Breve'),
