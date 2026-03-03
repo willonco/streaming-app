@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'features/home/presentation/home_page.dart';
+import 'features/auth/presentation/login_page.dart';
+import 'features/auth/presentation/register_page.dart';
 
 void main() {
   runApp(const StreamingApp());
@@ -20,7 +22,12 @@ class StreamingApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const HomePage(),
+      initialRoute: '/login',
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/register': (context) => const RegisterPage(),
+        '/home': (context) => const HomePage(),
+      },
     );
   }
 }
